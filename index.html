@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI ETHICS DETECTIVE — Mystery Cards</title>
+<style>
+:root{--gold:#e9b64d;--red:#a82020;--ink:#171310;--paper:#f4e5c9;--muted:#c9b99c}
+*{box-sizing:border-box}body{margin:0;color:#f8f0e3;background:radial-gradient(ellipse at top,#493022 0,#1c1512 50%,#100d0c 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:26px 20px 12px;text-align:center}.eyebrow{letter-spacing:.22em;color:var(--gold);font-size:.76rem;font-weight:800}.brand{font-family:Georgia,serif;font-weight:900;font-size:clamp(2rem,5vw,4.4rem);line-height:1;margin:9px 0;color:#fff2d8;text-shadow:0 3px 0 #7b4b18,0 8px 28px #000}.brand span{color:#ffbf25}.subtitle{color:#d9c6a6;margin:12px auto;max-width:720px}
+.toolbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px auto 20px;padding:0 14px}.pill{border:1px solid #80613b;background:#2c211a;color:#f8e9ca;border-radius:30px;padding:9px 15px;font-size:.9rem}.action{border:1px solid #c18c36;background:linear-gradient(#e9b84e,#b8751c);color:#21150b;font-weight:800;border-radius:10px;padding:11px 16px;cursor:pointer}.action.secondary{background:#33251c;color:#f6dfb6;border-color:#725536}.deck{width:min(1120px,94vw);margin:0 auto 50px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,2vw,20px)}
+.card{position:relative;aspect-ratio:3/4.2;border:0;padding:0;background:none;cursor:pointer;perspective:900px}.card-inner{position:absolute;inset:0;transition:transform .65s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.card:hover .card-inner{transform:translateY(-7px) rotateY(5deg)}.card.opened .card-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:13px;overflow:hidden;border:2px solid #d8a94c;box-shadow:0 10px 24px #0009}.back{background:#21150f url("images/card-back.webp") center/cover no-repeat;display:block}.back:before{content:none}.back img{display:none}.number{display:none}.front{transform:rotateY(180deg);background:#231812}.front img{width:100%;height:100%;object-fit:cover;display:block}.opened-tag{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;background:#17110de8;color:#f7d88f;padding:5px;border-radius:6px;font-size:.72rem}
+.card:focus-visible{outline:3px solid #fff;outline-offset:4px}
+footer{text-align:center;color:#9d8a70;padding:0 16px 35px;font-size:.85rem}
+.modal{display:none;position:fixed;inset:0;z-index:10;background:#090706;padding:0;align-items:center;justify-content:center}.modal.show{display:flex}.dialog{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}.case-image{display:block;width:100%;height:100%;max-width:100vw;max-height:100vh;object-fit:contain;object-position:center;border:0;border-radius:0;background:#090706;animation:caseReveal .42s ease-out both}@keyframes caseReveal{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}.progressbar{height:7px;background:#3a2a1d;border-radius:9px;overflow:hidden;width:min(300px,55vw)}.progressbar div{height:100%;background:linear-gradient(90deg,#a51e1e,#f1bb4c);width:0;transition:width .3s}
+@media(max-width:760px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:390px){.deck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">THE ACADEMIC INTEGRITY MISSION</div>
+ <h1 class="brand">AI ETHICS <span>DETECTIVE</span></h1>
+ <div class="subtitle">ภารกิจนักสืบจับผิด AI · เลือกการ์ดที่คว่ำอยู่ เปิดคดี สืบค้นประเด็น และตัดสินด้วยเหตุผล</div>
+</header>
+<div class="toolbar">
+ <div class="pill">เปิดแล้ว <b id="count">0</b> / 20 คดี</div>
+ <div class="progressbar"><div id="progress"></div></div>
+ <button class="action secondary" id="reset">↻ เริ่มสำรับใหม่</button>
+</div>
+<main class="deck" id="deck" aria-label="สำรับการ์ดคดีทั้ง 20 ใบ"></main>
+<footer>เลือกการ์ดเพื่อเปิดคดี · วิเคราะห์ก่อนเปิดดูแนวทางเฉลย · ใช้เป็นกิจกรรมอภิปรายในชั้นเรียน</footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="ภาพคดี">
+ <div class="dialog">
+  <img class="case-image" id="caseImage" alt="ภาพคดี" />
+ </div>
+</div>
+<script>
+const cases = [{"n":1,"title":"AI สร้างข้อมูลปลอม แต่ผู้ใช้เชื่อสนิทใจ","scenario":"AI สร้างข้อมูลหรือแหล่งอ้างอิงที่ไม่มีอยู่จริง แล้วผู้ใช้เชื่อและนำไปใช้","questions":["อะไรในสถานการณ์นี้ที่ทำให้ข้อมูลไม่น่าเชื่อถือ?","ผู้ใช้ควรตรวจสอบข้อมูลอย่างไรก่อนนำไปอ้างอิง?","ใครต้องรับผิดชอบเมื่อข้อมูลปลอมถูกเผยแพร่?"],"answer":"ต้องตรวจสอบข้อเท็จจริงและแหล่งอ้างอิงกับต้นฉบับจริงทุกครั้ง ไม่ควรถือว่าคำตอบจาก AI เป็นหลักฐานโดยอัตโนมัติ ผู้ใช้ที่นำข้อมูลไปเผยแพร่ยังต้องรับผิดชอบต่อความถูกต้อง","image":"images/case-01.webp"},{"n":2,"title":"นำภาพเพื่อนไปสร้างด้วย AI โดยไม่ได้รับอนุญาต","scenario":"มีการนำภาพบุคคลอื่นไปดัดแปลงหรือสร้างภาพใหม่ด้วย AI โดยไม่ได้รับความยินยอม","questions":["การกระทำนี้กระทบสิทธิของใครบ้าง?","ก่อนใช้ภาพบุคคลอื่นควรทำอย่างไร?","หากภาพทำให้เจ้าของภาพเสียหาย ควรแก้ไขอย่างไร?"],"answer":"ควรเคารพสิทธิในภาพถ่าย ความเป็นส่วนตัว และความยินยอมของเจ้าของภาพ ไม่สร้างหรือเผยแพร่ภาพที่ทำให้เข้าใจผิดหรือก่อความเสียหาย และควรลบ/แก้ไขพร้อมชี้แจงเมื่อเกิดเหตุ","image":"images/case-02.webp"},{"n":3,"title":"AI ช่วยทำงานกลุ่ม แต่สมาชิกบางคนไม่ได้ทำอะไรเลย","scenario":"สมาชิกบางคนใช้ AI ทำรายงาน สไลด์ และสคริปต์ ขณะที่สมาชิกบางคนไม่ร่วมลงแรงหรือไม่รับผิดชอบงาน","questions":["การใช้ AI ทำให้งานเสร็จแทนสมาชิกได้หรือไม่?","จะแบ่งหน้าที่และตรวจสอบการมีส่วนร่วมอย่างเป็นธรรมได้อย่างไร?","ควรประเมินผลงานกลุ่มอย่างไร?"],"answer":"AI เป็นเครื่องมือช่วยงาน ไม่ใช่ข้ออ้างให้ละทิ้งหน้าที่ สมาชิกทุกคนควรมีส่วนร่วมจริง แบ่งงานชัดเจน ตรวจสอบได้ และเปิดเผยการใช้ AI ตามกติกาของรายวิชา","image":"images/case-03.webp"},{"n":4,"title":"Wi‑Fi ฟรี แต่ข้อมูลส่วนตัวไม่ฟรี","scenario":"การสมัครใช้บริการ Wi‑Fi หรือเครื่องมือออนไลน์ฟรีต้องกรอกข้อมูลส่วนตัวหลายประเภท ซึ่งอาจถูกเก็บหรือใช้เกินวัตถุประสงค์","questions":["ข้อมูลใดบ้างที่ไม่จำเป็นต้องให้?","ควรอ่านหรือพิจารณาอะไรในเงื่อนไขการใช้บริการ?","มีวิธีลดความเสี่ยงอย่างไร?"],"answer":"ควรให้ข้อมูลเท่าที่จำเป็น ตรวจสอบนโยบายความเป็นส่วนตัวและความน่าเชื่อถือของผู้ให้บริการ หลีกเลี่ยงการส่งข้อมูลอ่อนไหวผ่านเครือข่ายสาธารณะ และใช้การยืนยันตัวตนที่ปลอดภัย","image":"images/case-04.webp"},{"n":5,"title":"AI แปลภาษา แต่ความหมายเปลี่ยนไป","scenario":"AI แปลข้อความผิดบริบทจนความหมายเปลี่ยน อาจทำให้เกิดความเข้าใจผิดหรือความเสียหาย","questions":["จุดใดของคำแปลที่เปลี่ยนเจตนาต้นฉบับ?","ข้อความประเภทใดต้องให้มนุษย์ตรวจทานเป็นพิเศษ?","ผู้ส่งงานควรรับผิดชอบอย่างไร?"],"answer":"ต้องตรวจทานความหมาย บริบท น้ำเสียง และคำเฉพาะโดยผู้มีความรู้ภาษา โดยเฉพาะเอกสารวิชาการ กฎหมาย การแพทย์ หรือข้อความที่มีผลต่อบุคคล ไม่ควรส่งคำแปลจาก AI โดยไม่ตรวจสอบ","image":"images/case-05.webp"},{"n":6,"title":"AI คัดเลือกคน แต่ทำไมเลือกแต่คนกลุ่มเดิม?","scenario":"ระบบ AI คัดเลือกผู้สมัครโดยอิงข้อมูลเดิมและอาจสร้างผลลัพธ์ที่ลำเอียงหรือเลือกปฏิบัติ","questions":["ผลลัพธ์อาจมีอคติจากข้อมูลหรือวิธีออกแบบอย่างไร?","ควรตรวจสอบความเป็นธรรมด้วยวิธีใด?","ใครควรทบทวนผลการคัดเลือก?"],"answer":"ต้องตรวจสอบคุณภาพและความเป็นตัวแทนของข้อมูล ทดสอบผลกระทบต่อกลุ่มต่าง ๆ เปิดโอกาสให้อุทธรณ์ และให้มนุษย์กำกับการตัดสินใจที่มีผลกระทบสูง","image":"images/case-06.webp"},{"n":7,"title":"ดาวน์โหลดโปรแกรมฟรี แต่แอบติดตั้งมัลแวร์","scenario":"ผู้ใช้ดาวน์โหลดโปรแกรมจากแหล่งที่ไม่น่าเชื่อถือ ทำให้มัลแวร์เข้าถึงข้อมูลหรือระบบ","questions":["สัญญาณเตือนของไฟล์หรือเว็บไซต์ที่น่าสงสัยมีอะไรบ้าง?","ควรตรวจสอบแหล่งดาวน์โหลดอย่างไร?","หากติดตั้งไปแล้วควรทำอะไรเป็นอันดับแรก?"],"answer":"ดาวน์โหลดจากเว็บไซต์ทางการหรือแหล่งที่เชื่อถือได้ ตรวจสอบผู้พัฒนาและสิทธิ์ที่โปรแกรมร้องขอ ใช้ระบบป้องกันที่อัปเดต และเมื่อสงสัยว่าติดมัลแวร์ให้ตัดการเชื่อมต่อที่จำเป็น แจ้งผู้ดูแลระบบ และเปลี่ยนรหัสผ่านจากอุปกรณ์ที่ปลอดภัย","image":"images/case-07.webp"},{"n":8,"title":"ใช้ AI สร้างภาพผลงาน แต่ลืมให้เครดิตเจ้าของต้นฉบับ","scenario":"นำภาพต้นฉบับหรือผลงานที่มีเจ้าของไปใช้เป็นฐานในการสร้างภาพด้วย AI แล้วไม่ให้เครดิตหรือไม่ตรวจสอบสิทธิ์","questions":["การสร้างภาพใหม่ทำให้ไม่ต้องคำนึงถึงสิทธิของต้นฉบับหรือไม่?","ควรตรวจสอบสิทธิ์และเงื่อนไขใด?","ควรระบุการใช้ AI และที่มาอย่างไร?"],"answer":"การดัดแปลงด้วย AI ไม่ได้ทำให้สิทธิของผู้อื่นหมดไป ควรตรวจสอบใบอนุญาตและเงื่อนไขการใช้ ขออนุญาตเมื่อจำเป็น ให้เครดิตตามข้อกำหนด และเปิดเผยการใช้ AI อย่างเหมาะสม","image":"images/case-08.webp"},{"n":9,"title":"กล้อง AI ตรวจจับใบหน้าและรู้ข้อมูลบัตรประชาชน","scenario":"ระบบจดจำใบหน้าประมวลผลข้อมูลชีวมิติและเชื่อมโยงกับข้อมูลระบุตัวบุคคล โดยยังไม่ชัดเจนว่าใครเข้าถึงข้อมูลได้","questions":["ข้อมูลใดในกรณีนี้มีความเสี่ยงสูง?","ควรแจ้งวัตถุประสงค์และกำหนดสิทธิการเข้าถึงอย่างไร?","ควรเก็บข้อมูลไว้นานเท่าใด?"],"answer":"ข้อมูลชีวมิติและข้อมูลระบุตัวบุคคลต้องได้รับการคุ้มครองอย่างเข้มงวด ต้องมีฐานการประมวลผลที่เหมาะสม แจ้งวัตถุประสงค์ จำกัดการเข้าถึง กำหนดระยะเวลาเก็บรักษา และมีมาตรการรักษาความปลอดภัย","image":"images/case-09.webp"},{"n":10,"title":"AI ตัดสินใจแทนมนุษย์ แล้วใครรับผิดชอบ?","scenario":"องค์กรใช้ AI ช่วยตัดสินใจเรื่องสำคัญ เช่น การรักษา การให้สินเชื่อ การรับเข้าศึกษา หรือการคัดเลือกคน","questions":["ควรให้ AI ตัดสินใจขั้นสุดท้ายหรือไม่ เพราะเหตุใด?","ใครต้องตรวจสอบและรับผิดชอบผลลัพธ์?","ควรมีช่องทางทบทวนหรืออุทธรณ์อย่างไร?"],"answer":"AI ควรเป็นเครื่องมือสนับสนุน ไม่ใช่การผลักความรับผิดชอบให้ระบบ ต้องมีผู้รับผิดชอบที่ระบุได้ การกำกับดูแลโดยมนุษย์ ความโปร่งใส และช่องทางให้ผู้ได้รับผลกระทบขอทบทวน","image":"images/case-10.webp"},{"n":11,"title":"นักวิจัยใช้ AI — ใครคือผู้เขียนตัวจริง?","scenario":"นักวิจัยใช้ AI สร้างเนื้อหาในบทความและสงสัยว่าควรระบุ AI เป็นผู้เขียนหรือไม่","questions":["AI สามารถรับผิดชอบต่อเนื้อหาและข้อผิดพลาดได้หรือไม่?","ใครควรรับผิดชอบในฐานะผู้เขียน?","ควรเปิดเผยการใช้ AI อย่างไร?"],"answer":"AI ไม่สามารถรับผิดชอบหรือยืนยันความถูกต้องในฐานะผู้เขียนได้ ผู้วิจัยที่เป็นมนุษย์ต้องรับผิดชอบเนื้อหาทั้งหมด และเปิดเผยการใช้ AI ตามนโยบายของวารสารหรือสถาบัน","image":"images/case-11.webp"},{"n":12,"title":"งานวิจัยที่ไม่มีอยู่จริง — Reference ปลอมจาก AI","scenario":"AI สร้างรายการอ้างอิงที่ดูน่าเชื่อถือ แต่ค้นหาไม่พบงานวิจัยหรือบทความดังกล่าว","questions":["จะตรวจสอบได้อย่างไรว่างานอ้างอิงมีอยู่จริง?","หากค้นหาไม่พบควรทำอย่างไร?","การใส่รายการอ้างอิงที่ไม่ได้อ่านมีความเสี่ยงอะไร?"],"answer":"ค้นชื่อเรื่อง DOI ผู้แต่ง และวารสารจากฐานข้อมูลหรือเว็บไซต์สำนักพิมพ์โดยตรง เปิดอ่านต้นฉบับก่อนอ้างอิง และลบรายการที่ตรวจสอบไม่ได้ ห้ามใช้รายการอ้างอิงที่ AI สร้างขึ้นโดยไม่ยืนยัน","image":"images/case-12.webp"},{"n":13,"title":"AI วิเคราะห์ข้อมูลวิจัย แล้วนักศึกษานำผลไปใช้โดยไม่ตรวจสอบ","scenario":"AI สรุปผลวิเคราะห์หรือสร้างข้อสรุป เช่น ความสัมพันธ์อย่างมีนัยสำคัญ แต่นักศึกษาไม่ได้ตรวจสอบข้อมูล วิธีวิเคราะห์ หรือสมมติฐาน","questions":["ผลวิเคราะห์จาก AI ต้องตรวจสอบอะไรบ้าง?","มีความเสี่ยงอะไรหากนำค่า p หรือข้อสรุปไปใช้ทันที?","นักศึกษาควรรายงานการใช้ AI อย่างไร?"],"answer":"ต้องตรวจสอบข้อมูลต้นทาง วิธีวิเคราะห์ สมมติฐาน การเลือกสถิติ และผลลัพธ์ด้วยเครื่องมือหรือผู้เชี่ยวชาญที่เหมาะสม ห้ามรายงานผลที่ยังไม่ได้ยืนยัน และต้องรับผิดชอบต่อการตีความ","image":"images/case-13.webp"},{"n":14,"title":"AI ช่วยทำวิจัย แต่ข้อมูลผู้เข้าร่วมวิจัยรั่วไหล","scenario":"ผู้วิจัยนำข้อมูลระบุตัวบุคคลหรือข้อมูลแบบสอบถามของผู้เข้าร่วมไปใช้กับ AI แล้วข้อมูลอาจรั่วไหลหรือถูกนำไปประมวลผลต่อ","questions":["ข้อมูลใดควรถือเป็นข้อมูลส่วนบุคคลหรือข้อมูลอ่อนไหว?","ก่อนใช้ AI ควรจัดการข้อมูลอย่างไร?","หากเกิดการรั่วไหลควรดำเนินการอย่างไร?"],"answer":"ไม่ควรป้อนข้อมูลระบุตัวบุคคลหรือข้อมูลลับลงในบริการ AI โดยไม่ผ่านการประเมินและอนุญาต ควรลดการระบุตัวตน ใช้ข้อมูลเท่าที่จำเป็น ตรวจสอบเงื่อนไขผู้ให้บริการ และปฏิบัติตามแผนรับมือเหตุละเมิดข้อมูล","image":"images/case-14.webp"},{"n":15,"title":"AI ช่วยเขียนงานวิจัย แต่ผู้วิจัยไม่ได้อ่านงานที่ AI สรุป","scenario":"ผู้วิจัยนำบทสรุปจาก AI ไปเขียนงานต่อโดยไม่ได้อ่านบทความต้นฉบับ อาจทำให้เข้าใจผิดหรืออ้างอิงคลาดเคลื่อน","questions":["บทสรุปจาก AI อาจตกหล่นหรือบิดเบือนอะไรได้บ้าง?","ควรอ่านส่วนใดของบทความต้นฉบับ?","ผู้วิจัยควรตรวจสอบก่อนนำไปอ้างอิงอย่างไร?"],"answer":"ต้องอ่านและประเมินบทความต้นฉบับด้วยตนเอง ตรวจสอบวัตถุประสงค์ วิธีวิจัย ผล และข้อจำกัดเทียบกับบทสรุป AI ใช้ AI เป็นผู้ช่วยค้นประเด็น ไม่ใช่สิ่งทดแทนการอ่านและวิจารณญาณของผู้วิจัย","image":"images/case-15.webp"},{"n":16,"image":"images/case-16.webp"},{"n":17,"image":"images/case-17.webp"},{"n":18,"image":"images/case-18.webp"},{"n":19,"image":"images/case-19.webp"},{"n":20,"image":"images/case-20.webp"}];
+const deck=document.getElementById('deck'), modal=document.getElementById('modal');
+let opened=new Set(), active=null, selectedCase=null;
+function shuffle(items){
+ const list=[...items];
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+}
+let deckOrder=shuffle(cases);
+function updateProgress(){document.getElementById('count').textContent=opened.size;document.getElementById('progress').style.width=(opened.size/cases.length*100)+'%'}
+function render(){
+ deck.innerHTML='';
+ deckOrder.forEach(c=>{
+  const b=document.createElement('button');b.className='card'+(opened.has(c.n)?' opened':'');b.type='button';
+  b.setAttribute('aria-label','การ์ดคดีที่ '+c.n);
+  b.disabled=(selectedCase!==null && c.n!==selectedCase);
+  if(b.disabled)b.setAttribute('aria-disabled','true');
+  b.innerHTML=`<span class="card-inner"><span class="face back" aria-label="ด้านหลังการ์ด AI ETHICS DETECTIVE"></span><span class="face front"><img src="${c.image}" alt="ภาพคดีที่ ${c.n}"></span></span>`;
+  b.addEventListener('click',()=>openCase(c.n));deck.appendChild(b);
+ });
+ updateProgress();
+}
+function openCase(n){
+ if(selectedCase!==null && selectedCase!==n)return;
+ if(selectedCase===null)selectedCase=n;
+ active=cases[n-1];opened.add(n);render();
+ document.getElementById('caseImage').src=active.image;
+ document.getElementById('caseImage').alt='ภาพคดีที่ '+n;
+ modal.classList.add('show');document.body.style.overflow='hidden';
+}
+function closeImage(){modal.classList.remove('show');document.body.style.overflow='';}
+function resetDeck(){
+ opened.clear();active=null;selectedCase=null;deckOrder=shuffle(cases);closeImage();render();
+}
+document.getElementById('reset').onclick=()=>{
+ if(confirm('ต้องการเริ่มใหม่หรือไม่? ระบบจะสุ่มตำแหน่งการ์ดทั้ง 20 ใบใหม่'))resetDeck();
+};
+modal.addEventListener('click',closeImage);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))closeImage()});
+render();
+</script>
+</body></html>
